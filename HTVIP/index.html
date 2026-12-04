@@ -196,11 +196,6 @@
       document.getElementById("nickStatus").innerText = snapshot.exists() ? "❌ 昵称已存在，请更换" : "✅ 昵称可用";
     };
 
-    // 邮箱验证码
-    let emailCodeSent = "";
-    let emailCodeExpire = 0;
-    let isSendingCode = false;
-
     // 邮箱验证码（改为请求 Worker）
     let emailCodeSent = "";
     let emailCodeExpire = 0;
@@ -217,7 +212,7 @@
       emailCodeExpire = Date.now() + 7 * 60 * 1000;
 
       // 请求你自己的 Cloudflare Worker
-      fetch("https://htapi.你的用户名.workers.dev/api/send-email", {
+      fetch("https://htapi.htgov.workers.dev/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email, code: emailCodeSent })
