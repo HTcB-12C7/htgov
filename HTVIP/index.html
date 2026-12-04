@@ -85,12 +85,7 @@
       margin: 10px auto;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-  <script>
-    (function(){
-      emailjs.init("sbFx6huxFVrhXPqr5"); // 你的 Public Key
-    })();
-  </script>
+
 </head>
 <body>
   <div class="header">
@@ -206,6 +201,11 @@
     let emailCodeExpire = 0;
     let isSendingCode = false;
 
+    // 邮箱验证码（改为请求 Worker）
+    let emailCodeSent = "";
+    let emailCodeExpire = 0;
+    let isSendingCode = false;
+
     window.sendEmailCode = function () {
       const email = document.getElementById("regEmail").value.trim();
       if (!email) return alert("请输入邮箱");
@@ -216,12 +216,22 @@
       emailCodeSent = Math.floor(100000 + Math.random() * 900000).toString();
       emailCodeExpire = Date.now() + 7 * 60 * 1000;
 
-      emailjs.send("htcoutlook01", "htgov_code", {
-        to_email: email,
-        code: emailCodeSent
+      // 请求你自己的 Cloudflare Worker
+      fetch("https://htapi.你的用户名.workers.dev/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, code: emailCodeSent })
       })
-      .then(() => alert("验证码已发送到邮箱，请在7分钟内使用！"))
-      .catch((err) => {
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert("验证码已发送到邮箱，请在7分钟内使用！");
+        } else {
+          alert("验证码发送失败，请稍后再试");
+          console.error(data.error);
+        }
+      })
+      .catch(err => {
         console.error("发送失败:", err);
         alert("验证码发送失败，请稍后再试");
       })
