@@ -211,11 +211,16 @@
       emailCodeSent = Math.floor(100000 + Math.random() * 900000).toString();
       emailCodeExpire = Date.now() + 7 * 60 * 1000;
 
-      // 请求你自己的 Cloudflare Worker
+      // ✅ 改为请求 Cloudflare Worker，API Key 只存在 Worker 环境变量里
+      // 保持与原页面一致的 { email, code } 传参，Worker 会映射到验证码模板
       fetch("https://htapi.htgov.workers.dev/api/send-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email, code: emailCodeSent })
+        body: JSON.stringify({
+          email: email,
+          code: emailCodeSent,
+          template_id: "htgov_code" // 模板 ID 由前端指定，Worker 不写死
+        })
       })
       .then(res => res.json())
       .then(data => {
